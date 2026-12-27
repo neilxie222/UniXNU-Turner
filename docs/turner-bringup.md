@@ -1,0 +1,133 @@
+# Turner bring-up notes
+
+Status: **scaffold only — not built, not booted on a turner device.**
+
+The repository was imported from `UniXNU-Dali` (REDMI K80 Ultra, MT6991) and
+all Dali identities were renamed to turner. Hardware facts below come from the
+turner stock firmware (TWRP/YARP device tree, `prebuilt/dtb`) unless marked
+otherwise. Anything described as "device-verified" in inherited Dali notes is
+Dali evidence only.
+
+## Sources
+
+- `GQiangZI/twrp_device_xiaomi_turner` — `BoardConfig.mk`, `recovery.fstab`,
+  `recovery/root/first_stage_ramdisk/fstab.mt6991`, `prebuilt/dtb`,
+  `MEDIATEK-NOTES.en.md`, `README.en.md`.
+- `GQiangZI/YARP-KPAD-dev` — development history of the same recovery port.
+- Static DTB: `prebuilt/dtb` is a MediaTek DTB wrapper. Bytes 0..63 are the
+  MTK header (`d7 b7 ab 1e ...`); the FDT starts at offset 0x40, size 533051
+  (0x8223b). `BoardConfig.mk` quotes the wrapper size 533115 (BOARD_DTB_SIZE).
+- FDT: 2180 nodes, root `compatible = "mediatek,MT6991"`.
+
+## Facts read from the static stock vendor_boot DTB
+
+| Item | Value |
+| --- | --- |
+| CPU nodes | 8: `cpu@0` reg 0, `cpu@1` 0x100, `cpu@2` 0x200, `cpu@3` 0x300 (capacity 714); `cpu@100` 0x400, `cpu@101` 0x500, `cpu@102` 0x600 (capacity 1024); `cpu@200` 0x700 (capacity 937) |
+| CPU enable method | `psci`, compatible `arm,psci-1.0`, method `smc` |
+| Arch timer | `/timer`, `clock-frequency` = 0xC65D40 (13 MHz) |
+| GICv3 | `/interrupt-controller`, `reg` = 0x0C400000 + 0x40000, 0x0C440000 + 0x200000 |
+| Watchdog | `/watchdog@1c010000`, reg 0x1C010000 + 0x1000, `mediatek,mt6991-wdt`; `reboot-mode` offset 0x24, mask 0xF, `mode-bootloader` 3 |
+| Pin controller | `/soc/pinctrl@1002d000`, reg 0x1002D000 + 0x1000, phandle 0x4D |
+| Volume key | `/gpio-keys/volumedown` -> `<0x4D 60 1>` (GPIO 60), `linux,code` 115 |
+| SPMI | `/spmi@1c01a000`, regs 0x1C01A000+0x8FF, 0x1C01C000+0x100, 0x1C018000+0x8FF, 0x1C01C800+0x100; `spmi-dev-mask` 0x85C0 (SID4) |
+| PMIC keys | `/spmi@1c01a000/pmic@4/mt6363keys`: `power` 116, `home` 114 |
+| Memory node | `reg = <0x0 0x80000000 0x0 0x40000000>` — **placeholder 1 GiB**, LK patches the real size at boot |
+
+These match the Dali MT6991 assumptions in `scripts/make-turner-adt.py` and the
+UEFI `tools/turner/fdt.py` checks (GIC / timer / watchdog / GPIO60 / MT6363
+keys are unchanged). Running the renamed ADT generator against this static
+DTB with `--dram-size 0x40000000` passes every check up to the AEE block and
+then fails with:
+
+```
+Turner FDT validation failed: runtime AEE mini/MRDUMP11 recovery contract differs
+```
+
+That is expected: the static DTB has only `bootargs`, `kaslr-seed`, `mkp_panic`,
+`phandle` in `/chosen`. LK adds the runtime properties below.
+
+## Missing: the live runtime FDT
+
+The Dali port builds its Apple DT from a live FDT read from the running
+device, and the UEFI packaging checks that same object. The stock
+vendor_boot DTB is not enough. The live FDT must supply, at minimum:
+
+- `/memory` — real DRAM extent (8/12/16 GiB SKU);
+- `/chosen/atag,videolfb-fb_base_l`, `atag,videolfb-fb_base_h`,
+  `atag,videolfb-vramSize` and `/reserved-memory/mblock-15-framebuffer` —
+  the actual LK framebuffer address/size (Dali's 0xFC990000 + 0x3660000 is
+  **not** assumed to apply);
+- `/chosen/aee,enable` = `mini`, `/chosen/mrdump,lk` = `MRDUMP11`,
+  `/chosen/mrdump,cblock` (8 bytes);
+- the ramoops node used for the early console (Dali: 0xAEC00000 + 0x410000,
+  console at 0xAEC0F000 + 0x200000 — unchanged values are **unverified**);
+- the full reserved-memory/pKVM map the UEFI arena checks validate.
+
+Capture candidates (do not commit the result):
+
+```sh
+# rooted Android, or a recovery with root adb (YARP has ADB; root not confirmed)
+adb exec-out su -c 'cat /sys/firmware/fdt' > turner-live.fdt
+# in recovery, if adbd is root:
+adb exec-out cat /sys/firmware/fdt > turner-live.fdt
+```
+
+`/sys/firmware/fdt` may be absent on some kernels; `/proc/device-tree` is the
+fallback.
+
+## Blockers to resolve with the user
+
+- [ ] **RAM size** of the actual unit (Settings -> About tablet, or
+      `adb shell cat /proc/meminfo`). Set `board.toml` `[payload] dram_size`:
+      8 GiB = 0x200000000, 12 GiB = 0x300000000 (currently assumed),
+      16 GiB = 0x400000000. The value must equal the live FDT `/memory` reg.
+- [ ] **Bootloader unlock state** (TWRP requires unlocked bootloader; flashing
+      unlocks erases data). `fastboot getvar unlocked` when in fastboot.
+- [ ] **Live FDT capture** as above.
+- [ ] Whether the stock `vendor_boot` has been kept as a backup image.
+
+## Boot constraints specific to turner
+
+- No separate recovery partition: recovery (and therefore a UniXNU payload)
+  belongs in `vendor_boot`; **`fastboot boot` is not usable** on this device.
+  Plan for `fastboot flash vendor_boot` / active boot slot and keep the stock
+  image to restore. This differs from the Dali flow that used `boot_b`.
+- Stock vendor_boot header: v4, page 4096, header_size 2128, DTB size 533115,
+  partition size 64 MiB; addresses kernel 0x80000000, ramdisk 0xA6F00000,
+  tags/DTB 0x87C80000.
+- Ramdisk compression is legacy LZ4 (same as Dali's custom shim path).
+- `ro.hardware` is `mt8799` (platform name mt6991).
+- Kernel cmdline carries `erofs.reserved_pages=64` and
+  `androidboot.selinux=permissive` in the TWRP image; stock bootargs are in
+  the DTB `/chosen/bootargs`.
+- Stock firmware has a 31-second MediaTek watchdog (`mtk-wdt`); Dali's 2..31 s
+  single-shot watchdog handling was calibrated there.
+- Touch is Novatek NT36536E. TWRP notes the touch driver is built into the
+  stock kernel (no .ko) and Xiaomi's userspace THP raw-frame processing is
+  needed for touch. That is not the same as the Dali touch path; touch is not
+  supported yet.
+- Display: 1880 x 3008, 165 Hz. The UEFI `DisplayDxe.c` FB_WIDTH/FB_HEIGHT were
+  changed to 1880 x 3008 from BoardConfig; the framebuffer base/size, pitch
+  and scanout assumptions are still Dali's until the live FDT tells us
+  turner's.
+
+## Next host-side steps
+
+1. Confirm RAM size, set `dram_size`, capture the live FDT.
+2. Run `scripts/make-turner-adt.py --fdt turner-live.fdt --dram-size ... --output out.adt`
+   (must pass its `/memory`, GIC, timer, PSCI, watchdog, GPIO60, AEE checks).
+3. Update the UEFI numbers from the live FDT: `tools/turner/fdt.py`
+   (`framebuffer`, ramoops), `Mt6991PlatformLib.h` (`TURNER_PSTORE_BASE`,
+   `TURNER_FB_BASE/SIZE`, arena map) and `DisplayDxe.c` (`FB_WIDTH/HEIGHT`,
+   scanout checks).
+4. Build firmware on Linux (`UEFI-Turner/build-turner.sh`, Mu EDK2 toolchain)
+   and the source XNU on macOS (GitHub Actions on the pinned UniXNU commit).
+5. Back up the tablet's boot/vendor_boot (and boot metadata) before any flash;
+   the first real-hardware milestone is a UEFI-only menu, then DarwinBoot.
+
+## Inherited Dali notes
+
+`docs/unattended-cycle.md` and the Dali history in `README.md` describe the
+pinned Dali stack (unattended cycles, pendings, Linux reader). None of it has
+been rerun for turner; treat it as the upstream milestone description.
