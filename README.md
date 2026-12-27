@@ -51,7 +51,7 @@ See [docs/turner-bringup.md](docs/turner-bringup.md) for status and blockers.
 | Battery | 7500 mAh, 67 W | TWRP `README.en.md` |
 | Boot image | vendor_boot header v4, page 4096; kernel 0x80000000, ramdisk 0xA6F00000, DTB 0x87C80000; partition 64 MiB | TWRP `BoardConfig.mk` |
 | Boot method | no separate recovery partition; `fastboot boot` is not usable on turner, flash `vendor_boot` / the active boot slot instead | TWRP `README.en.md` |
-| RAM size | **unknown: 8 / 12 / 16 GiB SKUs exist** | confirm the user's unit |
+| RAM size | 12 GiB physical (user-confirmed; the +4 GB is HyperOS memory extension, not DRAM) | user, 2026-12-27 |
 
 ## Build (host side)
 

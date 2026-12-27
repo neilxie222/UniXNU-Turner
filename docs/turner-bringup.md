@@ -78,10 +78,10 @@ fallback.
 
 ## Blockers to resolve with the user
 
-- [ ] **RAM size** of the actual unit (Settings -> About tablet, or
-      `adb shell cat /proc/meminfo`). Set `board.toml` `[payload] dram_size`:
-      8 GiB = 0x200000000, 12 GiB = 0x300000000 (currently assumed),
-      16 GiB = 0x400000000. The value must equal the live FDT `/memory` reg.
+- [x] **RAM size** — user-confirmed 2026-12-27: 12 GB physical + 4 GB HyperOS
+      memory extension (the extension is not DRAM). `board.toml`
+      `[payload] dram_size` is 0x300000000 (12 GiB) and must still equal the
+      live FDT `/memory` reg.
 - [ ] **Bootloader unlock state** (TWRP requires unlocked bootloader; flashing
       unlocks erases data). `fastboot getvar unlocked` when in fastboot.
 - [ ] **Live FDT capture** as above.

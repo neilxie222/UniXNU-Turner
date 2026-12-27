@@ -42,7 +42,8 @@ volume = "TURNER-XNU"
 size_mib = 24
 loader = "firmware"
 title = "Turner single-core XNU early boot"
-# ASSUMED 12 GiB; must equal the live FDT /memory reg for the actual SKU.
+# 12 GiB physical DRAM (user-confirmed 12+4 GB; the 4 GB is HyperOS memory
+# extension, not DRAM). Still must equal the live FDT /memory reg.
 dram_size = "0x300000000"
 timeout = 10
 # Qualified with the source-only kernel's typed-allocation metadata. The
