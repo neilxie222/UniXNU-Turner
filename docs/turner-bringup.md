@@ -70,7 +70,15 @@ vendor_boot DTB is not enough. The live FDT must supply, at minimum:
   console at 0xAEC0F000 + 0x200000 — unchanged values are **unverified**);
 - the full reserved-memory/pKVM map the UEFI arena checks validate.
 
-Capture candidates (do not commit the result):
+On the locked, unrooted unit (checked 2026-12-27) `adb shell id` is only
+`shell` (uid 2000) and `su` does not exist. `/sys/firmware/fdt` is
+`Permission denied`; the names under `/proc/device-tree/chosen` can be listed
+but reading `atag,videolfb-fb_base_l`, `aee,enable`, `mrdump,lk`,
+`mrdump,cblock`, `ram_console`, `bootargs` etc. is `Permission denied`
+(SELinux). The 12 GiB `/memory` value is also unverified on the live tree
+(`MemTotal = 11,797,928 kB` is the usable RAM, consistent with 12 GiB).
+
+Capture candidates after unlock (do not commit the result):
 
 ```sh
 # rooted Android, or a recovery with root adb (YARP has ADB; root not confirmed)
@@ -88,8 +96,11 @@ fallback.
       memory extension (the extension is not DRAM). `board.toml`
       `[payload] dram_size` is 0x300000000 (12 GiB) and must still equal the
       live FDT `/memory` reg.
-- [ ] **Bootloader unlock state** (TWRP requires unlocked bootloader; flashing
-      unlocks erases data). `fastboot getvar unlocked` when in fastboot.
+- [x] **Bootloader unlock state** — checked 2026-12-27 over adb on the user's
+      unit: `ro.boot.flash.locked=1`, `ro.boot.verifiedbootstate=green`,
+      `ro.boot.vbmeta.device_state=locked` -> **locked**. Current slot `_a`,
+      OS3.0 / Android 16. The user is applying for the official Xiaomi unlock.
+      Unlocking wipes the tablet. No flashing can be tried before that.
 - [ ] **Live FDT capture** as above.
 - [ ] Whether the stock `vendor_boot` has been kept as a backup image.
 
