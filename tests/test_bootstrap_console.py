@@ -379,16 +379,16 @@ vm_offset_t fixture_final_map(unsigned long mode) {
                     if negative_map:
                         suffix = b"TURN:XM\n"
                     elif case == "mapped":
-                        suffix = b"TURN:X7\nTURN:X8\nTURN:X9\nTURNER:C0 fixture reached\nTURNER:K fixture stage\n"
-                        suffix += b"TURNER:E fixture=0x0000000000000000\nTURNER:E fixture=0xffffffffffffffff\n"
-                        suffix += b"TURNER:E " + b"a" * 164 + b"=0x0000000000000001\n"
+                        suffix = b"TURN:X7\nTURN:X8\nTURN:X9\nTURNER:C0 fixture reached\nTURN:K fixture stage\n"
+                        suffix += b"TURN:E fixture=0x0000000000000000\nTURN:E fixture=0xffffffffffffffff\n"
+                        suffix += b"TURN:E " + b"a" * 164 + b"=0x0000000000000001\n"
                     elif case == "almost-full-ring":
                         suffix = b"TURN:X7\nTURN:X8\nTURN:X9\n"
                     elif case.startswith("final-") and case != "final-non-turner":
                         suffix = b"TURN:X7\nTURN:X8\nTURN:X9\nTURNER:C0 fixture reached\n"
-                        suffix += b"TURNER:K fixture stage\n"
-                        suffix += b"TURNER:E fixture=0x0000000000000000\nTURNER:E fixture=0xffffffffffffffff\n"
-                        suffix += b"TURNER:E " + b"a" * 164 + b"=0x0000000000000001\n"
+                        suffix += b"TURN:K fixture stage\n"
+                        suffix += b"TURN:E fixture=0x0000000000000000\nTURN:E fixture=0xffffffffffffffff\n"
+                        suffix += b"TURN:E " + b"a" * 164 + b"=0x0000000000000001\n"
                         if case == "final-mapped":
                             suffix += b"TURNER:V8 fixture final TTBR1 live\nTURNER:V9 fixture TTBR0 removed\n"
                         else:

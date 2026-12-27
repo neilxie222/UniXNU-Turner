@@ -80,7 +80,7 @@
 +        return;
 +    }
 +    char line[192];
-+    const char prefix[] = "TURNER:K ";
++    const char prefix[] = "TURN:K ";
 +    for (unsigned int index = 0; index < 7; index++) {
 +        line[index] = prefix[index];
 +    }

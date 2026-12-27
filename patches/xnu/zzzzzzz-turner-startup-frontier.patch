@@ -21,7 +21,7 @@
 +        return;
 +    }
 +    char line[192];
-+    const char prefix[] = "TURNER:E ";
++    const char prefix[] = "TURN:E ";
 +    for (unsigned int index = 0; index < 7; index++) {
 +        line[index] = prefix[index];
 +    }
