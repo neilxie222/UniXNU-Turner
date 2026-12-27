@@ -152,6 +152,19 @@ fallback.
 5. Back up the tablet's boot/vendor_boot (and boot metadata) before any flash;
    the first real-hardware milestone is a UEFI-only menu, then DarwinBoot.
 
+## After unlock — hardware test order
+
+1. Confirm `fastboot getvar unlocked` says yes and record `current-slot`.
+2. Keep a stock `vendor_boot.img` (and boot images) to restore; never flash
+   `lk` / `preloader` from a full stock package (it can re-lock the bootloader).
+   The TWRP/YARP notes are the reference here.
+3. Get the live FDT: boot a root-adb recovery (YARP) or rooted Android and
+   pull `/sys/firmware/fdt`; also keep `/proc/device-tree/chosen/*` values.
+4. Run `make-turner-adt.py` against that FDT and fix the UEFI constants listed
+   above before building firmware.
+5. First flash attempt is a UEFI-only / menu test in `vendor_boot`; only after
+   the menu and display work, hand the Apple DT and kernel to DarwinBoot.
+
 ## Inherited Dali notes
 
 `docs/unattended-cycle.md` and the Dali history in `README.md` describe the
