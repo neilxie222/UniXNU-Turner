@@ -74,7 +74,7 @@ def validate_reset_instructions(kernel, output):
             ['llvm-objdump', '-d', '--disassemble-symbols=' + name, kernel], text=True)
         return name
     try:
-        start = find('__ZN11TurnerBootLog5startEP9IOService')
+        start = find('__ZN13TurnerBootLog5startEP9IOService')
         recover = find('recoverToFastboot')
         issue = find('turnerIssueSystemReset')
         find('recoverySystemReset')
@@ -84,7 +84,7 @@ def validate_reset_instructions(kernel, output):
         find('recoveryFence')
         def calls(body, callee):
             return bool(re.search(r'\bbl\s+[^\n]*<' + re.escape(callee) + r'>', body))
-        if not calls(assembly['__ZN11TurnerBootLog5startEP9IOService'], recover) or \
+        if not calls(assembly['__ZN13TurnerBootLog5startEP9IOService'], recover) or \
                 not calls(assembly['recoverToFastboot'], issue):
             raise SystemExit('Compiled Turner checkpoint cannot call the guarded software-reset sequence')
         validate_psci_abis(assembly)
