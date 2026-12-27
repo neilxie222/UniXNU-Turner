@@ -77,7 +77,7 @@ jobs:
       - name: Checkout generic UniXNU and pinned drivers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: localhosts-A/UniXNU
+          repository: neilxie222/UniXNU
           ref: ${{ steps.pins.outputs.unixnu_commit }}
           path: UniXNU
           submodules: recursive

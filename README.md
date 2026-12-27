@@ -19,7 +19,7 @@ still have to come from the physical tablet.
 
 | Piece | Baseline |
 | --- | --- |
-| Generic UniXNU | `localhosts-A/UniXNU` @ `eeb1a1f24cd0f2133b45eb831cfbac1e0091edc7` |
+| Generic UniXNU | `neilxie222/UniXNU` @ `83dadfe498e6b2259b9d03b0e979756b50e45808` — a fork of `localhosts-A/UniXNU` @ `eeb1a1f24cd0f2133b45eb831cfbac1e0091edc7` whose only change is repinning the `drivers/NativeMetal` gitlink (`100be55dc19f8387753a0dee00e3eee9fc9fedf5`) after upstream rewrote that submodule's history; early-boot builds do not use the GPU driver |
 | Firmware | `localhosts-A/UEFI-Dali` @ `7fd1759281f285050c860ac996f385a8150a3cf1`, renamed to `UEFI-Turner` |
 | Device repo | `localhosts-A/UniXNU-Dali`, renamed to this repository |
 | Target OS profile | iPadOS 17.7.11 (21H461), iPad Pro 12.9-inch 2nd generation (`iPad7,1`) |

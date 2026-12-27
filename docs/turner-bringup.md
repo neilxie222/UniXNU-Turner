@@ -10,6 +10,12 @@ Dali evidence only.
 
 ## Sources
 
+- Baselines: generic UniXNU `neilxie222/UniXNU` @
+  `83dadfe498e6b2259b9d03b0e979756b50e45808` (fork of `localhosts-A/UniXNU`
+  @ `eeb1a1f`; only the `drivers/NativeMetal` gitlink was repinned from the
+  now-missing `c6d29caa…` to `100be55d…` because upstream restarted that
+  repository's history on 2026-11-26 — the source-only early-boot build does
+  not compile the GPU driver).
 - `GQiangZI/twrp_device_xiaomi_turner` — `BoardConfig.mk`, `recovery.fstab`,
   `recovery/root/first_stage_ramdisk/fstab.mt6991`, `prebuilt/dtb`,
   `MEDIATEK-NOTES.en.md`, `README.en.md`.
