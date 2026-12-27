@@ -135,7 +135,7 @@ breadcrumb:
                         for stage in range(7):
                             if start >= capacity - 8:
                                 break
-                            expected[12 + start:20 + start] = f"TURNER:X{stage}\n".encode()
+                            expected[12 + start:20 + start] = f"TURN:X{stage}\n".encode()
                             start += 8
                             struct.pack_into("<II", expected, 4, start, start)
                     qmp_path = work / "qmp"

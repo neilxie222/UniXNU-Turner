@@ -1,6 +1,6 @@
 --- a/osfmk/arm64/start.s
 +++ b/osfmk/arm64/start.s
-@@ -457,9 +457,139 @@
+@@ -457,9 +457,143 @@
  	.align 2
  	.globl EXT(start_first_cpu)
  LEXT(start_first_cpu)
@@ -24,8 +24,8 @@
 +		b.hs 995f
 +		add x16, x28, x16
 +		add x16, x16, #12
-+		movz x17, #0x4144
-+		movk x17, #0x494c, lsl #16
++		movz x17, #0x5554
++		movk x17, #0x4e52, lsl #16
 +		movk x17, #0x583a, lsl #32
 +		movk x17, #(0x0a30 + \stage), lsl #48
 +		.rept 8
@@ -106,7 +106,7 @@
 +		orr w12, w12, w15
 +		cbnz w12, 993f
 +		ldr w12, [x16, #32]
-+		cmp w12, #12
++		cmp w12, #14
 +		b.ne 991f
 +		ldr w12, [x16, #36]
 +		movz w15, #0x6978
@@ -115,12 +115,16 @@
 +		b.ne 991f
 +		ldr w12, [x16, #40]
 +		movz w15, #0x696d
-+		movk w15, #0x642c, lsl #16
++		movk w15, #0x742c, lsl #16
 +		cmp w12, w15
 +		b.ne 991f
 +		ldr w12, [x16, #44]
-+		movz w15, #0x6c61
-+		movk w15, #0x0069, lsl #16
++		movz w15, #0x7275
++		movk w15, #0x656e, lsl #16
++		cmp w12, w15
++		b.ne 991f
++		ldr w12, [x16, #48]
++		movz w15, #0x72
 +		cmp w12, w15
 +		b.eq 994f
 +		b 991f
@@ -140,7 +144,7 @@
  	msr		DAIFSet, #(DAIFSC_ALL)				// Disable all interrupts
  
  	mov		x20, x0
-@@ -469,6 +599,7 @@
+@@ -469,6 +603,7 @@
  	adrp	x0, EXT(LowExceptionVectorBase)@page
  	add		x0, x0, EXT(LowExceptionVectorBase)@pageoff
  	MSR_VBAR_EL1_X0
@@ -148,7 +152,7 @@
  
  
  	// Get the kernel memory parameters from the boot args
-@@ -512,6 +643,7 @@
+@@ -512,6 +647,7 @@
  	add		lr, lr, EXT(arm_init)@pageoff
  	add		lr, lr, x22							// Convert to KVA
  	sub		lr, lr, x23
@@ -156,7 +160,7 @@
  
  	/*
  	 * Set up the bootstrap page tables with a single block entry for the V=P
-@@ -615,6 +747,7 @@
+@@ -615,6 +751,7 @@
  	dsb		ish
  
  
@@ -164,7 +168,7 @@
  	b		common_start
  
  /*
-@@ -691,6 +824,9 @@
+@@ -691,6 +828,9 @@
  #endif /* HAS_FEAT_XS */
  	msr		MAIR_EL1, x0
  	isb
@@ -174,7 +178,7 @@
  	tlbi	vmalle1
  	dsb		ish
  
-@@ -750,6 +886,9 @@
+@@ -750,6 +890,9 @@
  #endif /* HAS_APPLE_PAC */
  
  	// Enable caches, MMU, ROP and JOP

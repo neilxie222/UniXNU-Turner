@@ -377,15 +377,15 @@ vm_offset_t fixture_final_map(unsigned long mode) {
                     expected_ring = ring.copy()
                     suffix = b""
                     if negative_map:
-                        suffix = b"TURNER:XM\n"
+                        suffix = b"TURN:XM\n"
                     elif case == "mapped":
-                        suffix = b"TURNER:X7\nTURNER:X8\nTURNER:X9\nTURNER:C0 fixture reached\nTURNER:K fixture stage\n"
+                        suffix = b"TURN:X7\nTURN:X8\nTURN:X9\nTURNER:C0 fixture reached\nTURNER:K fixture stage\n"
                         suffix += b"TURNER:E fixture=0x0000000000000000\nTURNER:E fixture=0xffffffffffffffff\n"
                         suffix += b"TURNER:E " + b"a" * 164 + b"=0x0000000000000001\n"
                     elif case == "almost-full-ring":
-                        suffix = b"TURNER:X7\nTURNER:X8\nTURNER:X9\n"
+                        suffix = b"TURN:X7\nTURN:X8\nTURN:X9\n"
                     elif case.startswith("final-") and case != "final-non-turner":
-                        suffix = b"TURNER:X7\nTURNER:X8\nTURNER:X9\nTURNER:C0 fixture reached\n"
+                        suffix = b"TURN:X7\nTURN:X8\nTURN:X9\nTURNER:C0 fixture reached\n"
                         suffix += b"TURNER:K fixture stage\n"
                         suffix += b"TURNER:E fixture=0x0000000000000000\nTURNER:E fixture=0xffffffffffffffff\n"
                         suffix += b"TURNER:E " + b"a" * 164 + b"=0x0000000000000001\n"
