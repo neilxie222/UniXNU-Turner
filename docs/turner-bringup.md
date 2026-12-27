@@ -10,6 +10,15 @@ Dali evidence only.
 
 ## Sources
 
+- CI milestone 2026-12-27: `Turner source XNU` run
+  [52046367748](https://github.com/neilxie222/UniXNU-Turner/actions/runs/52046367748)
+  passed — device tests (40), source-only XNU build (XNU 10063.141.1 / Darwin
+  23.6.0, commit `d8b80295…`), UniXNU package, DarwinBoot, one-core
+  DarwinBoot -> source XNU QEMU handoff, and the `turner-xnu-source` artifact.
+  `kernel.macho` 19,371,736 bytes, SHA-256
+  `b745c2e432913db99de8f4245e2751222de4c68320bdf56c2821aeeeed22ece3`;
+  manifest device commit `f38acd7406a1dbf979822378eac0b819628788f4`.
+  This proves the host/QEMU path only; no turner hardware has run it.
 - Baselines: generic UniXNU `neilxie222/UniXNU` @
   `83dadfe498e6b2259b9d03b0e979756b50e45808` (fork of `localhosts-A/UniXNU`
   @ `eeb1a1f`; only the `drivers/NativeMetal` gitlink was repinned from the
