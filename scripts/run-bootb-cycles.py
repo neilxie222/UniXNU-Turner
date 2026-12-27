@@ -27,7 +27,7 @@ PARTITIONS = tuple(
     for name in ("boot", "init_boot", "vendor_boot", "dtbo", "vbmeta", "vbmeta_system", "vbmeta_vendor", "lk")
     for slot in "ab"
 ) + ("misc", "boot_para")
-DEFAULT_GH_REPO = "localhosts-A/UniXNU-Turner"
+DEFAULT_GH_REPO = "neilxie222/UniXNU-Turner"
 
 
 class CycleError(RuntimeError):
