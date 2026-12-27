@@ -19,6 +19,20 @@ Dali evidence only.
   `b745c2e432913db99de8f4245e2751222de4c68320bdf56c2821aeeeed22ece3`;
   manifest device commit `f38acd7406a1dbf979822378eac0b819628788f4`.
   This proves the host/QEMU path only; no turner hardware has run it.
+- UEFI firmware milestone 2026-12-27: `Turner UEFI firmware` run
+  [52050632799](https://github.com/neilxie222/UEFI-Turner/actions/runs/52050632799)
+  passed on ubuntu-24.04. It built the pinned UniXNU package, DarwinBoot, the
+  UEFI-only menu payload (`package/unixnu-uefi-test.toml`) and the DEBUG
+  `SILICIUM_UEFI.fd` (64 MiB, SHA-256
+  `f858b4ba4c6c7e2d401890a96efe1abcaebae1b89f8fe291f62c97354b4a53c1`).
+  Artifacts are archived at `unixnu/artifacts/uefi-52050632799/`. Host compile
+  only: not flashed, and the firmware still carries Dali's framebuffer /
+  ramoops constants until a live FDT is available.
+  Linux CI needed these fixes on the Dali baseline (all in UEFI-Turner):
+  `git apply --ignore-whitespace` (Mu_Basecore stores CRLF files, the repo
+  patches are LF), the Mu `SecurityPkg/DeviceSecurity/SpdmLib/libspdm`
+  submodule, `mtools` for the payload image, and building the pinned UniXNU
+  package + DarwinBoot + payload as siblings before `build_uefi.py`.
 - Baselines: generic UniXNU `neilxie222/UniXNU` @
   `83dadfe498e6b2259b9d03b0e979756b50e45808` (fork of `localhosts-A/UniXNU`
   @ `eeb1a1f`; only the `drivers/NativeMetal` gitlink was repinned from the

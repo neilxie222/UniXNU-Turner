@@ -6,12 +6,13 @@ UniXNU device repository for the **REDMI K Pad** (`turner`, MediaTek Dimensity
 This is a new port seeded from
 [UniXNU-Dali](https://github.com/localhosts-A/UniXNU-Dali) (REDMI K80 Ultra,
 same MT6991 SoC): the Dali-specific names were rewritten to the turner
-identities. **Host build 2026-12-27: source-only XNU builds for turner and the
+identities. **Host builds 2026-12-27: source-only XNU builds for turner and the
 one-core DarwinBoot -> source XNU QEMU handoff passes** (GitHub Actions run
-52046367748). **The hardware has not been booted; the user's bootloader is
-locked.** Every "verified on a real device" result in inherited notes (for
-example `docs/unattended-cycle.md`, `TURNER.md` in the firmware repo) is Dali
-evidence and does not describe turner.
+52046367748); the DEBUG UEFI firmware and UEFI-only menu payload also compile
+in CI (UEFI-Turner run 52050632799). **The hardware has not been booted; the
+user's bootloader is locked.** Every "verified on a real device" result in
+inherited notes (for example `docs/unattended-cycle.md`, `TURNER.md` in the
+firmware repo) is Dali evidence and does not describe turner.
 
 Read [docs/turner-bringup.md](docs/turner-bringup.md) for the hardware facts
 already extracted from the turner stock vendor_boot FDT and for the inputs that
